@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>💠 Crystal Clicker</title>
+  <style>
+    body {
+      background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+      margin: 0;
+    }
+
+    h1 {
+      font-size: 3em;
+      margin-bottom: 10px;
+      color: #00ffe7;
+    }
+
+    #crystal {
+      font-size: 80px;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    #crystal:active {
+      transform: scale(1.2);
+    }
+
+    #count {
+      font-size: 2em;
+      margin: 10px 0;
+    }
+
+    .shop {
+      max-width: 500px;
+      margin: 20px auto;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 15px;
+      border-radius: 10px;
+    }
+
+    .upgrade {
+      background: #005577;
+      border: none;
+      color: white;
+      padding: 10px;
+      width: 100%;
+      margin: 8px 0;
+      font-size: 1em;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .upgrade:hover {
+      background: #007799;
+    }
+
+    .stat {
+      font-size: 1em;
+      margin-top: 5px;
+      color: #ccc;
+    }
+  </style>
+</head>
+<body>
+  <h1>💠 Crystal Clicker</h1>
+  <div id="crystal">🔷</div>
+  <div id="count">Crystals: 0</div>
+
+  <div class="shop">
+    <button class="upgrade" onclick="buyUpgrade('clickPower')">
+      Upgrade Click Power (Level <span id="clickPowerLevel">1</span>) - <span id="clickPowerCost">10</span>💠
+    </button>
+    <div class="stat">+<span id="clickPowerAmount">1</span> per click</div>
+
+    <button class="upgrade" onclick="buyUpgrade('autoMiner')">
+      Buy Auto-Miner (Level <span id="autoMinerLevel">0</span>) - <span id="autoMinerCost">50</span>💠
+    </button>
+    <div class="stat">+<span id="autoMinerAmount">0</span>/sec</div>
+
+    <button class="upgrade" onclick="buyUpgrade('multiplier')">
+      Buy Global Multiplier (x<span id="multiplierLevel">1</span>) - <span id="multiplierCost">250</span>💠
+    </button>
+    <div class="stat">Boosts all income</div>
+  </div>
+
+  <script>
+    let crystals = 0;
+
+    const upgrades = {
+      clickPower: {
+        level: 1,
+        baseCost: 10,
+        amount: 1
+      },
+      autoMiner: {
+        level: 0,
+        baseCost: 50,
+        amount: 0
+      },
+      multiplier: {
+        level: 1,
+        baseCost: 250
+      }
+    };
+
+    const DOM = {
+      count: document.getElementById("count"),
+      crystal: document.getElementById("crystal"),
+
+      clickPowerLevel: document.getElementById("clickPowerLevel"),
+      clickPowerCost: document.getElementById("clickPowerCost"),
+      clickPowerAmount: document.getElementById("clickPowerAmount"),
+
+      autoMinerLevel: document.getElementById("autoMinerLevel"),
+      autoMinerCost: document.getElementById("autoMinerCost"),
+      autoMinerAmount: document.getElementById("autoMinerAmount"),
+
+      multiplierLevel: document.getElementById("multiplierLevel"),
+      multiplierCost: document.getElementById("multiplierCost")
+    };
+
+    function updateUI() {
+      DOM.count.textContent = `Crystals: ${Math.floor(crystals)}`;
+
+      // Click Power
+      DOM.clickPowerLevel.textContent = upgrades.clickPower.level;
+      DOM.clickPowerCost.textContent = getUpgradeCost('clickPower');
+      DOM.clickPowerAmount.textContent = getClickValue();
+
+      // Auto Miner
+      DOM.autoMinerLevel.textContent = upgrades.autoMiner.level;
+      DOM.autoMinerCost.textContent = getUpgradeCost('autoMiner');
+      DOM.autoMinerAmount.textContent = getAutoMinerRate();
+
+      // Multiplier
+      DOM.multiplierLevel.textContent = upgrades.multiplier.level;
+      DOM.multiplierCost.textContent = getUpgradeCost('multiplier');
+    }
+
+    function getClickValue() {
+      return upgrades.clickPower.amount * upgrades.multiplier.level;
+    }
+
+    function getAutoMinerRate() {
+      return upgrades.autoMiner.level * upgrades.multiplier.level;
+    }
+
+    function getUpgradeCost(type) {
+      const u = upgrades[type];
+      return Math.floor(u.baseCost * Math.pow(1.4, u.level));
+    }
+
+    DOM.crystal.addEventListener("click", () => {
+      crystals += getClickValue();
+      updateUI();
+    });
+
+    function buyUpgrade(type) {
+      const cost = getUpgradeCost(type);
+      if (crystals >= cost) {
+        crystals -= cost;
+        upgrades[type].level++;
+
+        if (type === "clickPower") {
+          upgrades.clickPower.amount += 1;
+        } else if (type === "autoMiner") {
+          upgrades.autoMiner.amount += 1;
+        }
+
+        updateUI();
+      } else {
+        alert("Not enough crystals!");
+      }
+    }
+
+    // Auto-mine loop
+    setInterval(() => {
+      crystals += getAutoMinerRate();
+      updateUI();
+    }, 1000);
+
+    updateUI();
+  </script>
+</body>
+</html>
